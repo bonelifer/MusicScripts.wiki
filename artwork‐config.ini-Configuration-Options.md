@@ -4,6 +4,8 @@ The `artwork-config.ini` file configures the scripts under [`artwork-update/`](.
 
 Below is every section and key actually read by a current script. See each script's doc in [`artwork-update/DOCS/`](../tree/main/artwork-update/DOCS) for exactly which keys it needs.
 
+This is a separate config from `picard-config.ini`, used only by `picard_album_processor.sh`; see [picard-config.ini Configuration Options](picard‐config.ini-Configuration-Options) for that one.
+
 ---
 
 ## **[musicbrainz]**
