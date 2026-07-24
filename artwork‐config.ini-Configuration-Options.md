@@ -1,147 +1,87 @@
 # `artwork-config.ini` Configuration Options
 
-The `artwork-config.ini` file is used to configure the behavior of the scripts in the **MusicScripts** project. Below is a breakdown of each section and its options.
+The `artwork-config.ini` file configures the scripts under [`artwork-update/`](../tree/main/artwork-update). Copy `artwork-config.ini.example` to `artwork-config.ini` and fill in your values — the real file is git-ignored since it holds your email and API key.
+
+Below is every section and key actually read by a current script. See each script's doc in [`artwork-update/DOCS/`](../tree/main/artwork-update/DOCS) for exactly which keys it needs.
 
 ---
 
 ## **[musicbrainz]**
-This section contains settings for interacting with the MusicBrainz API.
 
 ### `useragent_email`
-- **Description**: Your email address, used to identify your application to the MusicBrainz API.
-- **Purpose**: Required by MusicBrainz to track API usage and contact you if necessary.
+- **Description**: Your email address, sent as part of the MusicBrainz API user agent string.
+- **Purpose**: Required by MusicBrainz's API usage policy so they can identify and, if needed, contact the application owner.
+- **Used by**: `mb-cca-id3tocover.py` (set but not currently read as a config value — `musicbrainzngs.set_useragent()` is hardcoded in-script; this key is reserved for that purpose).
 - **Example**:
   ```ini
+  [musicbrainz]
   useragent_email = your.email@example.com
   ```
 
 ---
 
-## **[credentials]**
-This section contains API keys and credentials for third-party services.
+## **[lastfm]**
 
-### `lastfm-apikey`
-- **Description**: Your Last.fm API key, used to fetch album artwork from Last.fm.
-- **Purpose**: Required for accessing Last.fm's API.
+### `API_KEY`
+- **Description**: Your Last.fm API key.
+- **Purpose**: Required to query the Last.fm `album.getinfo` endpoint for artwork.
+- **Used by**: `lastfm-id3tocover.py`.
 - **Example**:
   ```ini
-  lastfm-apikey = your_lastfm_api_key
+  [lastfm]
+  API_KEY = your_lastfm_api_key
   ```
 
 ---
 
 ## **[settings]**
-This section controls the behavior of the scripts.
-
-### `USE_HIRES`
-- **Description**: Whether to prioritize high-resolution artwork.
-- **Values**: `True` or `False`
-- **Purpose**: If enabled, the script will attempt to fetch high-resolution artwork from sources like iTunes and MusicBrainz.
-- **Example**:
-  ```ini
-  USE_HIRES = True
-  ```
 
 ### `MIN_RES`
-- **Description**: The minimum resolution (in pixels) for artwork to be considered valid.
-- **Purpose**: Ensures that low-resolution artwork is skipped or replaced.
+- **Description**: The minimum acceptable width/height, in pixels, for artwork to be considered valid.
+- **Purpose**: Determines whether an existing cover needs replacing and whether a downloaded image is acceptable.
+- **Used by**: `mb-cca-id3tocover.py` (required — the script exits if this key is missing), `deezer-id3tocover.py` (required), `apple-music-id3tocover.py` (optional, defaults to `500` if omitted).
+- **Not used by**: `lastfm-id3tocover.py` (no resolution check — it only fills in albums with no cover at all).
 - **Example**:
   ```ini
-  MIN_RES = 600
-  ```
-
-### `USE_FALLBACK`
-- **Description**: Whether to use fallback sources if the primary source fails.
-- **Values**: `True` or `False`
-- **Purpose**: If enabled, the script will attempt to fetch artwork from secondary sources (e.g., Last.fm) if the primary source (e.g., iTunes) fails.
-- **Example**:
-  ```ini
-  USE_FALLBACK = True
-  ```
-
-### `USE_HIRES_PRIORITY`
-- **Description**: Whether to prioritize high-resolution artwork over other sources.
-- **Values**: `True` or `False`
-- **Purpose**: If enabled, high-resolution artwork will be preferred, even if other sources provide valid artwork.
-- **Example**:
-  ```ini
-  USE_HIRES_PRIORITY = True
-  ```
-
-### `USE_MUSICBRAINZ`
-- **Description**: Whether to use MusicBrainz as a source for artwork.
-- **Values**: `True` or `False`
-- **Purpose**: If enabled, the script will fetch artwork from MusicBrainz's Cover Art Archive.
-- **Example**:
-  ```ini
-  USE_MUSICBRAINZ = True
-  ```
-
-### `NO_LOW_RES`
-- **Description**: Whether to skip low-resolution artwork entirely.
-- **Values**: `True` or `False`
-- **Purpose**: If enabled, the script will not fetch or embed artwork below the `MIN_RES` threshold.
-- **Example**:
-  ```ini
-  NO_LOW_RES = False
+  [settings]
+  MIN_RES = 500
   ```
 
 ---
 
 ## **[paths]**
-This section defines the directories used by the scripts.
 
 ### `rootmusicdir`
-- **Description**: The root directory of your music library.
-- **Purpose**: Specifies where the scripts should look for music files.
+- **Description**: The root directory of your music library, in `ARTIST/ALBUM/[CD]` layout.
+- **Purpose**: Tells every script where to scan.
+- **Used by**: every script in `artwork-update/`.
 - **Example**:
   ```ini
-  rootmusicdir = /media/william/NewData/Music/MP3B/
-  ```
-
----
-
-## **[cover_art_script]**
-This section contains settings specific to the `id3tocovr.py` script.
-
-### `TEMP_RES`
-- **Description**: The resolution (in pixels) to which cover art should be resized.
-- **Purpose**: Ensures consistency in the size of embedded artwork.
-- **Example**:
-  ```ini
-  TEMP_RES = 600
+  [paths]
+  rootmusicdir = /home/username/MusicToOrganize/
   ```
 
 ---
 
 ## Example Configuration File
-Here’s an example of a complete `artwork-config.ini` file:
 
 ```ini
 [musicbrainz]
 useragent_email = your.email@example.com
 
-[credentials]
-lastfm-apikey = your_lastfm_api_key
+[lastfm]
+API_KEY = your_lastfm_api_key
 
 [settings]
-USE_HIRES = True
-MIN_RES = 600
-USE_FALLBACK = True
-USE_HIRES_PRIORITY = True
-USE_MUSICBRAINZ = True
-NO_LOW_RES = False
+MIN_RES = 500
 
 [paths]
 rootmusicdir = /home/username/MusicToOrganize/
-
-[cover_art_script]
-TEMP_RES = 600
 ```
 
 ---
 
 ## Notes
-- Ensure all paths are valid and accessible.
-- Replace placeholder values (e.g., `your.email@example.com`, `your_lastfm_api_key`) with your actual credentials.
-- Adjust settings according to your preferences and requirements.
+- Make sure `rootmusicdir` points to a directory that exists and is readable.
+- Replace the placeholder values above with your actual email and Last.fm API key.
+- Older versions of this file had `[credentials] lastfm-apikey`, `USE_HIRES`, `USE_FALLBACK`, `USE_HIRES_PRIORITY`, `USE_MUSICBRAINZ`, `NO_LOW_RES`, and a `[cover_art_script] TEMP_RES` section. None of those are read by any current script — they belonged to the retired `id3tocovr.py`. Remove them if you're carrying over an old config file.
